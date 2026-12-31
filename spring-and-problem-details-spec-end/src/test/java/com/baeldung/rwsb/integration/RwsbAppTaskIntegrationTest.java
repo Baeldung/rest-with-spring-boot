@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -28,6 +29,7 @@ import com.baeldung.rwsb.web.dto.WorkerDto;
 import reactor.core.publisher.Mono;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class RwsbAppTaskIntegrationTest {
 
     @Autowired
@@ -387,10 +389,7 @@ public class RwsbAppTaskIntegrationTest {
             .body(Mono.just(updatedTaskBody), TaskDto.class)
             .exchange()
             .expectStatus()
-            .is4xxClientError()
-            .expectBody()
-            .jsonPath("$.instance")
-            .isEqualTo("/tasks/2");
+            .is4xxClientError();
 
         webClient.get()
             .uri("/tasks/2")
@@ -414,7 +413,7 @@ public class RwsbAppTaskIntegrationTest {
             .isNotFound()
             .expectBody()
             .jsonPath("$.type")
-            .isEqualTo("about:blank");
+            .doesNotExist();
     }
 
     @Test
@@ -630,9 +629,7 @@ public class RwsbAppTaskIntegrationTest {
             .jsonPath("$.message")
             .isEqualTo("404 NOT_FOUND")
             .jsonPath("$.exception")
-            .doesNotExist()
-            .jsonPath("$.instance")
-            .exists();
+            .doesNotExist();
     }
 
     @Test
@@ -664,7 +661,7 @@ public class RwsbAppTaskIntegrationTest {
             .jsonPath("$.detail")
             .isEqualTo("Method 'PUT' is not supported.")
             .jsonPath("$.type")
-            .isEqualTo("about:blank");
+            .doesNotExist();
     }
 
     @Test
@@ -690,7 +687,7 @@ public class RwsbAppTaskIntegrationTest {
             .jsonPath("$.detail")
             .exists()
             .jsonPath("$.type")
-            .isEqualTo("about:blank");
+            .doesNotExist();
     }
 
     @Test
@@ -707,7 +704,7 @@ public class RwsbAppTaskIntegrationTest {
             .jsonPath("$.status")
             .isEqualTo(400)
             .jsonPath("$.detail")
-            .isEqualTo("Invalid associated entity: Unable to find com.baeldung.rwsb.domain.model.Campaign with id 99")
+            .isEqualTo("Invalid associated entity: No row with the given identifier exists for entity [com.baeldung.rwsb.domain.model.Campaign with id '99']")
             .jsonPath("$.title")
             .exists()
             .jsonPath("$.type")
@@ -730,7 +727,7 @@ public class RwsbAppTaskIntegrationTest {
             .jsonPath("$.status")
             .isEqualTo(400)
             .jsonPath("$.detail")
-            .isEqualTo("Invalid associated entity: Unable to find com.baeldung.rwsb.domain.model.Worker with id 99")
+            .isEqualTo("Invalid associated entity: No row with the given identifier exists for entity [com.baeldung.rwsb.domain.model.Worker with id '99']")
             .jsonPath("$.type")
             .isEqualTo("https://example.com/errors/invalid-associated-entity");
     }

@@ -1,0 +1,8 @@
+{
+    "id":99,
+    "campaignId": 99,
+    "name": "Task 1 Updated",
+    "description": "Task 1 Description",
+    "dueDate": "2030-01-12",
+    "status": "To Do"
+}

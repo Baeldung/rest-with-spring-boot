@@ -1,0 +1,5 @@
+{
+        "code": "C1",
+        "name": "Campaign 1 - duplicated 'code' field",
+        "description": "Description of Campaign 1, which already exists!"
+}

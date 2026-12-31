@@ -1,12 +1,12 @@
 package com.baeldung.rwsb.integration;
 
-import static org.hamcrest.Matchers.greaterThan;
-import static org.hamcrest.Matchers.not;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.baeldung.rwsb.web.dto.WorkerDto;
@@ -14,6 +14,7 @@ import com.baeldung.rwsb.web.dto.WorkerDto;
 import reactor.core.publisher.Mono;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class RwsbAppWorkerIntegrationTest {
 
     @Autowired
@@ -53,7 +54,7 @@ public class RwsbAppWorkerIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(1))
+            .value((Integer id) -> assertThat(id).isGreaterThan(1))
             .jsonPath("$.email")
             .isEqualTo("test@testemail.com")
             .jsonPath("$.firstName")
@@ -74,7 +75,7 @@ public class RwsbAppWorkerIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(1))
+            .value((Integer id) -> assertThat(id).isGreaterThan(1))
             .jsonPath("$.email")
             .isEqualTo("test2@testemail.com")
             .jsonPath("$.firstName")
@@ -95,7 +96,7 @@ public class RwsbAppWorkerIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(1));
+            .value((Integer id) -> assertThat(id).isGreaterThan(1));
 
         WorkerDto newDuplicatedEmailWorkerBody = new WorkerDto(null, "test3@testemail.com", "Test First Name 4", "Test Last Name 4");
 
@@ -126,7 +127,7 @@ public class RwsbAppWorkerIntegrationTest {
             .jsonPath("$.id")
             .isEqualTo(1L)
             .jsonPath("$.email")
-            .value(not("updated@email.com"))
+            .value((String email) -> assertThat(email).isNotEqualTo("updated@email.com"))
             .jsonPath("$.firstName")
             .isEqualTo("Updated First Name")
             .jsonPath("$.lastName")

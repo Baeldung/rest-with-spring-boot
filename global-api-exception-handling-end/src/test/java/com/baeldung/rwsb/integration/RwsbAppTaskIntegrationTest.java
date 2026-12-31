@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -28,6 +29,7 @@ import com.baeldung.rwsb.web.dto.WorkerDto;
 import reactor.core.publisher.Mono;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class RwsbAppTaskIntegrationTest {
 
     @Autowired
@@ -711,7 +713,7 @@ public class RwsbAppTaskIntegrationTest {
             .jsonPath("$.status")
             .isEqualTo(400)
             .jsonPath("$.message")
-            .isEqualTo("Invalid associated entity: Unable to find com.baeldung.rwsb.domain.model.Campaign with id 99")
+            .isEqualTo("Invalid associated entity: No row with the given identifier exists for entity [com.baeldung.rwsb.domain.model.Campaign with id '99']")
             .jsonPath("$.exception")
             .exists()
             .jsonPath("$.trace")
@@ -734,7 +736,7 @@ public class RwsbAppTaskIntegrationTest {
             .jsonPath("$.status")
             .isEqualTo(400)
             .jsonPath("$.message")
-            .isEqualTo("Invalid associated entity: Unable to find com.baeldung.rwsb.domain.model.Worker with id 99")
+            .isEqualTo("Invalid associated entity: No row with the given identifier exists for entity [com.baeldung.rwsb.domain.model.Worker with id '99']")
             .jsonPath("$.exception")
             .exists()
             .jsonPath("$.trace")

@@ -1,22 +1,16 @@
 package com.baeldung.rwsb.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.CoreMatchers.nullValue;
-import static org.hamcrest.Matchers.allOf;
-import static org.hamcrest.Matchers.greaterThan;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.hasItems;
-import static org.hamcrest.Matchers.lessThan;
-import static org.hamcrest.Matchers.not;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
@@ -27,6 +21,7 @@ import com.baeldung.rwsb.web.dto.WorkerDto;
 import reactor.core.publisher.Mono;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class RwsbAppTaskIntegrationTest {
 
     @Autowired
@@ -43,7 +38,7 @@ public class RwsbAppTaskIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$.length()")
-            .value(greaterThanOrEqualTo(1));
+            .value((Integer length) -> assertThat(length).isGreaterThanOrEqualTo(1));
     }
 
     @Test
@@ -55,11 +50,11 @@ public class RwsbAppTaskIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$.length()")
-            .value(greaterThanOrEqualTo(4))
+            .value((Integer length) -> assertThat(length).isGreaterThanOrEqualTo(4))
             .jsonPath("$..assignee.id")
-            .value(hasItems(1))
+            .value((List<Integer> assigneeIds) -> assertThat(assigneeIds).contains(1))
             .jsonPath("$..assignee")
-            .value(hasItem(nullValue()));
+            .value((List<Object> assignees) -> assertThat(assignees).containsNull());
     }
 
     @Test
@@ -82,7 +77,7 @@ public class RwsbAppTaskIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$.length()")
-            .value(allOf(greaterThanOrEqualTo(1), lessThan(total)));
+            .value((Integer length) -> assertThat(length).isGreaterThanOrEqualTo(1).isLessThan(total));
     }
 
     @Test
@@ -105,11 +100,11 @@ public class RwsbAppTaskIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$.length()")
-            .value(allOf(greaterThanOrEqualTo(1), lessThan(total)))
+            .value((Integer length) -> assertThat(length).isGreaterThanOrEqualTo(1).isLessThan(total))
             .jsonPath("$..assignee.id")
-            .value(hasItem(1))
+            .value((List<Integer> assigneeIds) -> assertThat(assigneeIds).contains(1))
             .jsonPath("$..assignee")
-            .value(not(hasItem(nullValue())));
+            .value((List<Object> assignees) -> assertThat(assignees).doesNotContainNull());
     }
 
     // GET - by id
@@ -152,7 +147,7 @@ public class RwsbAppTaskIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(4))
+            .value((Integer id) -> assertThat(id).isGreaterThan(4))
             .jsonPath("$.uuid")
             .isNotEmpty()
             .jsonPath("$.name")
@@ -173,9 +168,9 @@ public class RwsbAppTaskIntegrationTest {
             .jsonPath("$.name")
             .isNotEmpty()
             .jsonPath("$.tasks.length()")
-            .value(greaterThan(1))
+            .value((Integer length) -> assertThat(length).isGreaterThan(1))
             .jsonPath("$.tasks..name")
-            .value(hasItem("Test - Task X"));
+            .value((List<String> names) -> assertThat(names).contains("Test - Task X"));
     }
 
     @Test
@@ -190,7 +185,7 @@ public class RwsbAppTaskIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(4))
+            .value((Integer id) -> assertThat(id).isGreaterThan(4))
             .jsonPath("$.uuid")
             .isNotEmpty()
             .jsonPath("$.status")
@@ -209,7 +204,7 @@ public class RwsbAppTaskIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(4))
+            .value((Integer id) -> assertThat(id).isGreaterThan(4))
             .jsonPath("$.uuid")
             .isNotEmpty()
             .jsonPath("$.name")
@@ -226,7 +221,7 @@ public class RwsbAppTaskIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$.name")
-            .value(not("Test - Task X3"));
+            .value((String name) -> assertThat(name).isNotEqualTo("Test - Task X3"));
     }
 
     @Test
@@ -263,7 +258,7 @@ public class RwsbAppTaskIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(4))
+            .value((Integer id) -> assertThat(id).isGreaterThan(4))
             .jsonPath("$.uuid")
             .isNotEmpty()
             .jsonPath("$.assignee")
@@ -282,7 +277,7 @@ public class RwsbAppTaskIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(4))
+            .value((Integer id) -> assertThat(id).isGreaterThan(4))
             .jsonPath("$.uuid")
             .isNotEmpty()
             .jsonPath("$.assignee")
@@ -329,7 +324,7 @@ public class RwsbAppTaskIntegrationTest {
             .isBadRequest()
             .expectBody()
             .jsonPath("$.errors..field")
-            .value(hasItem("name"));
+            .value((List<String> fields) -> assertThat(fields).contains("name"));
 
         // blank name
         TaskDto blankNameTaskBody = new TaskDto(null, null, " ", "Description of task", LocalDate.of(2030, 01, 01), TaskStatus.DONE, 1L, null, null);
@@ -342,7 +337,7 @@ public class RwsbAppTaskIntegrationTest {
             .isBadRequest()
             .expectBody()
             .jsonPath("$.errors..field")
-            .value(hasItem("name"));
+            .value((List<String> fields) -> assertThat(fields).contains("name"));
 
         // short description
         TaskDto shortDescriptionTaskBody = new TaskDto(null, null, "A Name", "Desc.", LocalDate.of(2030, 01, 01), TaskStatus.DONE, 1L, null, null);
@@ -355,7 +350,7 @@ public class RwsbAppTaskIntegrationTest {
             .isBadRequest()
             .expectBody()
             .jsonPath("$.errors..field")
-            .value(hasItem("description"));
+            .value((List<String> fields) -> assertThat(fields).contains("description"));
 
         // past dueDate
         TaskDto pastDueDateTaskBody = new TaskDto(null, null, "A Name", "Description of task", LocalDate.of(2000, 01, 01), TaskStatus.DONE, 1L, null, null);
@@ -368,7 +363,7 @@ public class RwsbAppTaskIntegrationTest {
             .isBadRequest()
             .expectBody()
             .jsonPath("$.errors..field")
-            .value(hasItem("dueDate"));
+            .value((List<String> fields) -> assertThat(fields).contains("dueDate"));
 
         // null campaignId
         TaskDto nullCampaignIdTaskBody = new TaskDto(null, null, "A Name", "Description of task", LocalDate.of(2030, 01, 01), TaskStatus.DONE, null, null, null);
@@ -381,7 +376,7 @@ public class RwsbAppTaskIntegrationTest {
             .isBadRequest()
             .expectBody()
             .jsonPath("$.errors..field")
-            .value(hasItem("campaignId"));
+            .value((List<String> fields) -> assertThat(fields).contains("campaignId"));
 
         // large estimatedHours
         TaskDto largeEstimatedHoursTaskBody = new TaskDto(null, null, "A Name", "Description of task", LocalDate.of(2030, 01, 01), TaskStatus.DONE, 1L, null, 100);
@@ -395,7 +390,7 @@ public class RwsbAppTaskIntegrationTest {
             .isBadRequest()
             .expectBody()
             .jsonPath("$.errors..field")
-            .value(hasItem("estimatedHours"));
+            .value((List<String> fields) -> assertThat(fields).contains("estimatedHours"));
     }
 
     // PUT - update
@@ -427,7 +422,7 @@ public class RwsbAppTaskIntegrationTest {
             .jsonPath("$.id")
             .isEqualTo(newId)
             .jsonPath("$.uuid")
-            .value(not("changed-uuid"))
+            .value((String uuid) -> assertThat(uuid).isNotEqualTo("changed-uuid"))
             .jsonPath("$.name")
             .isEqualTo("Test - Task X")
             .jsonPath("$.description")
@@ -448,9 +443,9 @@ public class RwsbAppTaskIntegrationTest {
             .jsonPath("$.name")
             .isNotEmpty()
             .jsonPath("$.tasks.length()")
-            .value(greaterThanOrEqualTo(1))
+            .value((Integer length) -> assertThat(length).isGreaterThanOrEqualTo(1))
             .jsonPath("$.tasks..name")
-            .value(hasItem("Test - Task X"));
+            .value((List<String> names) -> assertThat(names).contains("Test - Task X"));
     }
 
     @Test
@@ -474,7 +469,7 @@ public class RwsbAppTaskIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$.name")
-            .value(not("Test - Task To Non Existing Campaign"));
+            .value((String name) -> assertThat(name).isNotEqualTo("Test - Task To Non Existing Campaign"));
     }
 
     @Test
@@ -546,11 +541,11 @@ public class RwsbAppTaskIntegrationTest {
             .jsonPath("$.assignee.id")
             .isEqualTo(1L)
             .jsonPath("$.assignee.email")
-            .value(not("emailtest6@testemail.com"))
+            .value((String email) -> assertThat(email).isNotEqualTo("emailtest6@testemail.com"))
             .jsonPath("$.assignee.firstName")
-            .value(not("First Name 6"))
+            .value((String firstName) -> assertThat(firstName).isNotEqualTo("First Name 6"))
             .jsonPath("$.assignee.lastName")
-            .value(not("Last Name 6"));
+            .value((String lastName) -> assertThat(lastName).isNotEqualTo("Last Name 6"));
     }
 
     // PUT - update - validations
@@ -643,7 +638,7 @@ public class RwsbAppTaskIntegrationTest {
             .jsonPath("$.status")
             .isEqualTo(TaskStatus.IN_PROGRESS.getLabel())
             .jsonPath("$.name")
-            .value((not("Test - Status Task X")));
+            .value((String name) -> assertThat(name).isNotEqualTo("Test - Status Task X"));
     }
 
     @Test
@@ -720,7 +715,7 @@ public class RwsbAppTaskIntegrationTest {
             .jsonPath("$.status")
             .isNotEmpty()
             .jsonPath("$.name")
-            .value((not("Test - Assignee Task X")))
+            .value((String name) -> assertThat(name).isNotEqualTo("Test - Assignee Task X"))
             .jsonPath("$.assignee.id")
             .isEqualTo(1L)
             .jsonPath("$.assignee.firstName")

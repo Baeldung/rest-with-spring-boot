@@ -1,17 +1,16 @@
 package com.baeldung.rwsb.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.greaterThan;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.not;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.baeldung.rwsb.domain.model.TaskStatus;
@@ -21,6 +20,7 @@ import com.baeldung.rwsb.web.dto.TaskDto;
 import reactor.core.publisher.Mono;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class RwsbAppCampaignIntegrationTest {
 
     @Autowired
@@ -59,7 +59,7 @@ public class RwsbAppCampaignIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$.length()")
-            .value(greaterThan(1))
+            .value((Integer length) -> assertThat(length).isGreaterThan(1))
             .jsonPath("$..code")
             .isNotEmpty();
     }
@@ -79,7 +79,7 @@ public class RwsbAppCampaignIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(3))
+            .value((Integer id) -> assertThat(id).isGreaterThan(3))
             .jsonPath("$.code")
             .isEqualTo("TEST-CAMPAIGN-NEW-1")
             .jsonPath("$.name")
@@ -102,7 +102,7 @@ public class RwsbAppCampaignIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(3))
+            .value((Integer id) -> assertThat(id).isGreaterThan(3))
             .jsonPath("$.code")
             .isEqualTo("TEST-CAMPAIGN-NEW-2")
             .jsonPath("$.name")
@@ -145,7 +145,7 @@ public class RwsbAppCampaignIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(3))
+            .value((Integer id) -> assertThat(id).isGreaterThan(3))
             .jsonPath("$.code")
             .isEqualTo("TEST-CAMPAIGN-NEW-5")
             .jsonPath("$.tasks")
@@ -167,7 +167,7 @@ public class RwsbAppCampaignIntegrationTest {
             .isBadRequest()
             .expectBody()
             .jsonPath("$.errors..field")
-            .value(hasItem("code"));
+            .value((List<String> fields) -> assertThat(fields).contains("code"));
 
         // null name
         CampaignDto nullNameCampaignBody = new CampaignDto(null, "TEST-CAMPAIGN-NEW-INVALID", null, "Description of new test campaign Invalid", null);
@@ -180,7 +180,7 @@ public class RwsbAppCampaignIntegrationTest {
             .isBadRequest()
             .expectBody()
             .jsonPath("$.errors..field")
-            .value(hasItem("name"));
+            .value((List<String> fields) -> assertThat(fields).contains("name"));
 
         // short description
         CampaignDto shortDescriptionCampaignBody = new CampaignDto(null, "TEST-CAMPAIGN-NEW-VALID-1", "Test - New Campaign Valid 1", "desc", null);
@@ -193,7 +193,7 @@ public class RwsbAppCampaignIntegrationTest {
             .isBadRequest()
             .expectBody()
             .jsonPath("$.errors..field")
-            .value(hasItem("description"));
+            .value((List<String> fields) -> assertThat(fields).contains("description"));
 
         // null description (valid)
         CampaignDto nullDescriptionCampaignBody = new CampaignDto(null, "TEST-CAMPAIGN-NEW-VALID-1", "Test - New Campaign Valid 1", null, null);
@@ -223,7 +223,7 @@ public class RwsbAppCampaignIntegrationTest {
             .jsonPath("$.id")
             .isEqualTo(2L)
             .jsonPath("$.code")
-            .value(not("TEST-CAMPAIGN-UPDATED-1"))
+            .value((String code) -> assertThat(code).isNotEqualTo("TEST-CAMPAIGN-UPDATED-1"))
             .jsonPath("$.name")
             .isEqualTo("Test - Updated Campaign 2")
             .jsonPath("$.description")
@@ -231,7 +231,7 @@ public class RwsbAppCampaignIntegrationTest {
             .jsonPath("$.tasks")
             .isNotEmpty()
             .jsonPath("$.tasks..name")
-            .value(not(hasItem("Test - Task X")));
+            .value((List<String> names) -> assertThat(names).doesNotContain("Test - Task X"));
     }
 
     @Test
@@ -283,7 +283,7 @@ public class RwsbAppCampaignIntegrationTest {
             .jsonPath("$.name")
             .isEqualTo("Test - Updated Campaign 3")
             .jsonPath("$.tasks..id")
-            .value(not(hasItem(newTaskId)));
+            .value((List<Integer> ids) -> assertThat(ids).doesNotContain(newTaskId.intValue()));
 
         webClient.get()
             .uri("/tasks/" + newTaskId)
@@ -310,7 +310,7 @@ public class RwsbAppCampaignIntegrationTest {
             .isBadRequest()
             .expectBody()
             .jsonPath("$.errors..field")
-            .value(hasItem("name"));
+            .value((List<String> fields) -> assertThat(fields).contains("name"));
 
         // short description
         CampaignDto shortDescriptionCampaignBody = new CampaignDto(null, "TEST-CAMPAIGN-UPDATED-3", "Test - Updated Campaign 4", "Desc", null);
@@ -323,7 +323,7 @@ public class RwsbAppCampaignIntegrationTest {
             .isBadRequest()
             .expectBody()
             .jsonPath("$.errors..field")
-            .value(hasItem("description"));
+            .value((List<String> fields) -> assertThat(fields).contains("description"));
 
         // null code - valid
         CampaignDto nullCodeCampaignBody = new CampaignDto(null, null, "Test - Updated Campaign 4", "Description of updated test campaign 4", null);

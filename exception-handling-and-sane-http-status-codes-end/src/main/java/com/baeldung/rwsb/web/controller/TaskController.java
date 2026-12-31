@@ -3,8 +3,9 @@ package com.baeldung.rwsb.web.controller;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.hibernate.ObjectNotFoundException;
 import org.springframework.http.HttpStatus;
-import org.springframework.orm.jpa.JpaObjectRetrievalFailureException;
+import org.springframework.orm.ObjectRetrievalFailureException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,7 +24,6 @@ import com.baeldung.rwsb.service.TaskService;
 import com.baeldung.rwsb.web.dto.TaskDto;
 import com.baeldung.rwsb.web.dto.WorkerDto;
 
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -38,25 +38,25 @@ public class TaskController {
         this.taskService = taskService;
     }
 
-    // @ExceptionHandler({ JpaObjectRetrievalFailureException.class })
+    // @ExceptionHandler({ ObjectRetrievalFailureException.class })
     // @ResponseStatus(HttpStatus.BAD_REQUEST)
     // public void resolveException() {
     // }
 
-    // @ExceptionHandler({ EntityNotFoundException.class })
-    // public String resolveException(JpaObjectRetrievalFailureException ex, ServletRequest request, HttpServletResponse response) {
+    // @ExceptionHandler({ ObjectNotFoundException.class })
+    // public String resolveException(ObjectRetrievalFailureException ex, ServletRequest request, HttpServletResponse response) {
     // response.setStatus(HttpStatus.BAD_REQUEST.value());
     // return "Linking to non-existing Campaign: " + ex.getMessage();
     // }
 
-    // @ExceptionHandler({ EntityNotFoundException.class })
-    // public CustomErrorBody resolveException(JpaObjectRetrievalFailureException ex, ServletRequest request, HttpServletResponse response) {
+    // @ExceptionHandler({ ObjectNotFoundException.class })
+    // public CustomErrorBody resolveException(ObjectRetrievalFailureException ex, ServletRequest request, HttpServletResponse response) {
     // response.setStatus(HttpStatus.BAD_REQUEST.value());
-    // return new CustomErrorBody("Associated entity not found: " + ex.getMessage(), "INVALID_CAMPAIGN_ID");
+    // return new CustomErrorBody("Associated entity not found: " + ex.getMessage(), "INVALID_ASSOCIATED_ENTITY");
     // }
 
-    @ExceptionHandler({ EntityNotFoundException.class })
-    public ModelAndView resolveException(JpaObjectRetrievalFailureException ex, ServletRequest request, HttpServletResponse response) {
+    @ExceptionHandler({ ObjectNotFoundException.class })
+    public ModelAndView resolveException(ObjectRetrievalFailureException ex, ServletRequest request, HttpServletResponse response) {
         request.setAttribute(RequestDispatcher.ERROR_STATUS_CODE, HttpStatus.BAD_REQUEST.value());
         request.setAttribute(RequestDispatcher.ERROR_MESSAGE, "Associated entity not found: " + ex.getMessage());
         ModelAndView mav = new ModelAndView();
