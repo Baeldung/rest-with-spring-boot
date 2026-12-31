@@ -19,6 +19,7 @@ import org.hamcrest.Matcher;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 
 import com.baeldung.rwsb.commons.endtoend.client.SimpleWebTestClient;
 import com.baeldung.rwsb.commons.endtoend.spec.DtoFieldSpec;
@@ -34,6 +35,7 @@ import java.time.LocalDate;
 import java.util.Set;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class CampaignSimplifiedEndToEndApiTest {
 
     @Autowired

@@ -2,6 +2,7 @@ package com.baeldung.rwsb.web.error;
 
 import java.net.URI;
 
+import org.hibernate.ObjectNotFoundException;
 import org.hibernate.TransientObjectException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
@@ -19,14 +20,13 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import jakarta.annotation.Nullable;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 @ControllerAdvice
 public class CustomExceptionsHandler extends ResponseEntityExceptionHandler {
 
-    @ExceptionHandler({ EntityNotFoundException.class, TransientObjectException.class })
+    @ExceptionHandler({ ObjectNotFoundException.class, TransientObjectException.class })
     public ProblemDetail resolveEntityNotFoundException2(Exception ex, ServletRequest request, HttpServletResponse response) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid associated entity: " + ex.getMessage());
         problemDetail.setType(URI.create("https://example.com/errors/invalid-associated-entity"));

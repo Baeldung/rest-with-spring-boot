@@ -8,11 +8,11 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 
-import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -27,6 +27,7 @@ import com.baeldung.rwsb.web.dto.TaskDto;
 import reactor.core.publisher.Mono;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class CampaignEndToEndApiTest {
 
     @Autowired
@@ -222,7 +223,7 @@ public class CampaignEndToEndApiTest {
             .bodyValue("Test - New Campaign 3")
             .exchange()
             .expectHeader()
-            .value(HttpHeaders.ACCEPT, headerValue -> headerValue.contains("application/json"))
+            .value(HttpHeaders.ACCEPT, headerValue -> assertThat(headerValue).contains("application/json"))
             .expectHeader()
             .contentType(MediaType.APPLICATION_PROBLEM_JSON);
     }
@@ -237,7 +238,7 @@ public class CampaignEndToEndApiTest {
             .expectStatus()
             .isEqualTo(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
             .expectHeader()
-            .value(HttpHeaders.ACCEPT, headerValue -> headerValue.contains("application/json"));
+            .value(HttpHeaders.ACCEPT, headerValue -> assertThat(headerValue).contains("application/json"));
     }
 
     @Test
@@ -263,9 +264,7 @@ public class CampaignEndToEndApiTest {
             .isCreated()
             .expectBody(CampaignDto.class)
             .consumeWith(exchangeResult -> {
-                assertThat(exchangeResult.getRequestHeaders()).extractingByKey(HttpHeaders.CONTENT_TYPE)
-                    .asInstanceOf(InstanceOfAssertFactories.LIST)
-                    .contains(MediaType.APPLICATION_JSON_VALUE);
+                assertThat(exchangeResult.getRequestHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_JSON);
                 assertThat(exchangeResult.getResponseCookies()).isEmpty();
                 assertThat(exchangeResult.getResponseBody()
                     .code()).isNotNull();

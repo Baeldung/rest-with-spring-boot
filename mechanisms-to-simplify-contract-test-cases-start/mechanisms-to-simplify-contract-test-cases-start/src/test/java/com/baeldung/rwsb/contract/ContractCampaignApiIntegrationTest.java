@@ -1,29 +1,29 @@
 package com.baeldung.rwsb.contract;
 
-import static org.hamcrest.CoreMatchers.everyItem;
-import static org.hamcrest.CoreMatchers.hasItems;
-import static org.hamcrest.Matchers.greaterThan;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.util.FileCopyUtils;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class ContractCampaignApiIntegrationTest {
 
     @Autowired
@@ -41,11 +41,11 @@ public class ContractCampaignApiIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$[?(@.code == 'C1')].tasks.length()")
-            .value(everyItem(greaterThanOrEqualTo(3)))
+            .value((List<Integer> taskCounts) -> assertThat(taskCounts).allMatch(count -> count >= 3))
             .jsonPath("$[?(@.code == 'C1')].tasks[?(@.name == 'Task 2')].description")
             .isEqualTo("Task 2 Description")
             .jsonPath("$..tasks..name")
-            .value(hasItems("Task 1", "Task 2", "Task 3", "Task 4"));
+            .value((List<String> names) -> assertThat(names).contains("Task 1", "Task 2", "Task 3", "Task 4"));
     }
 
     @Test
@@ -61,7 +61,7 @@ public class ContractCampaignApiIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(3))
+            .value((Integer id) -> assertThat(id).isGreaterThan(3))
             .jsonPath("$.code")
             .isEqualTo("TEST-C-CAMPAIGN-NEW-JSON-3")
             .jsonPath("$.name")

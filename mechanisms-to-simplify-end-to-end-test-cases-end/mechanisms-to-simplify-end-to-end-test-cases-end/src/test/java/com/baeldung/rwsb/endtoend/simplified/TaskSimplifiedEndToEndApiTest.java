@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 
 import com.baeldung.rwsb.commons.endtoend.client.SimpleWebTestClient;
 import com.baeldung.rwsb.domain.model.TaskStatus;
@@ -22,6 +23,7 @@ import com.baeldung.rwsb.web.dto.TaskDto;
 import com.baeldung.rwsb.web.dto.WorkerDto;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class TaskSimplifiedEndToEndApiTest {
 
     @Autowired

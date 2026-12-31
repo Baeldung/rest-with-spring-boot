@@ -13,20 +13,20 @@ import java.util.UUID;
 import org.springframework.core.io.Resource;
 import org.springframework.util.FileCopyUtils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.LongNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.LongNode;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
 
 public class SimpleRequestBodyBuilder {
 
     private final ObjectNode jsonNodeTemplate;
     private final ObjectMapper mapper = new ObjectMapper();
 
-    private SimpleRequestBodyBuilder(String jsonTemplate) throws JsonMappingException, JsonProcessingException {
+    private SimpleRequestBodyBuilder(String jsonTemplate) throws DatabindException, JacksonException {
         super();
         this.jsonNodeTemplate = (ObjectNode) mapper.readTree(jsonTemplate);
     }
@@ -37,7 +37,7 @@ public class SimpleRequestBodyBuilder {
     }
 
     public SimpleRequestBodyBuilder with(String field, String value) throws IOException {
-        JsonNode nodeValue = TextNode.valueOf(value);
+        JsonNode nodeValue = StringNode.valueOf(value);
         this.jsonNodeTemplate.set(field, nodeValue);
         return this;
     }
