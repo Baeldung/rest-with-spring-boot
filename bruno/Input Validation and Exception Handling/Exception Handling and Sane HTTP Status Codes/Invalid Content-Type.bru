@@ -1,0 +1,18 @@
+meta {
+  name: Invalid Content-Type
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseURL}}/tasks
+  body: xml
+  auth: none
+}
+
+body:xml {
+  {
+    "name": "Invalid Content-Type",
+    "campaignId": 1
+  }
+}

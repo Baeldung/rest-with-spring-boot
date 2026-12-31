@@ -1,0 +1,19 @@
+meta {
+  name: Create Worker with Old structure
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseURL}}/workers
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "john@old-worker.com",
+    "firstName": "John",
+    "lastName": "OldWorkerStructureDoe"
+  }
+}

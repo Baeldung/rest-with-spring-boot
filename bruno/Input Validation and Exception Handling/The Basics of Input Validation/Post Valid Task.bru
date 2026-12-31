@@ -1,0 +1,20 @@
+meta {
+  name: Post Valid Task
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseURL}}/tasks
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "campaignId": 1,
+    "name": "New Task",
+    "description": "New Task Description",
+    "dueDate": "2050-12-30"
+  }
+}

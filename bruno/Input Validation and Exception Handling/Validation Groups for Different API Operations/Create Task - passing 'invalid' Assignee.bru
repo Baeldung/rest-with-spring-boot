@@ -1,0 +1,27 @@
+meta {
+  name: Create Task - passing 'invalid' Assignee
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseURL}}/tasks
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Task New",
+    "description": "Task New Description",
+    "dueDate": "2030-01-12",
+    "campaignId": 1,
+    "assignee": {
+      "id": null,
+      "email": null,
+      "firstName": "assignee data should",
+      "lastNamez": "be ignored"
+    },
+    "estimatedHours": 10
+  }
+}

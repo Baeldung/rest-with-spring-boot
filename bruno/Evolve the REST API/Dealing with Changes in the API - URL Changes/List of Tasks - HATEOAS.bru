@@ -1,0 +1,16 @@
+meta {
+  name: List of Tasks - HATEOAS
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseURL}}/tasks?name=Task&assigneeId=1
+  body: none
+  auth: none
+}
+
+params:query {
+  name: Task
+  assigneeId: 1
+}

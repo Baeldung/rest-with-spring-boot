@@ -1,0 +1,24 @@
+meta {
+  name: Put Invalid Task 2
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseURL}}/tasks/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "campaignId": 1,
+    "name": "Task 1",
+    "description": "Task 1 Description",
+    "dueDate": "2030-01-12",
+    "status": "To Do",
+    "assignee": {
+      "id": 99
+    }
+  }
+}

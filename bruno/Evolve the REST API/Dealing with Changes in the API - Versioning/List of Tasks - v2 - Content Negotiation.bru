@@ -1,0 +1,15 @@
+meta {
+  name: List of Tasks - v2 - Content Negotiation
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseURL}}/tasks
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.rwsb.api.v2+json
+}

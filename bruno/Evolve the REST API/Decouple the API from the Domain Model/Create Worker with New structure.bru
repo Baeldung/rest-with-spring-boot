@@ -1,0 +1,25 @@
+meta {
+  name: Create Worker with New structure
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseURL}}/workers
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/vnd.baeldung.new-worker+json
+}
+
+body:json {
+  {
+    "user": {
+      "email": "john@new-worker.com"
+    },
+    "firstName": "John",
+    "lastName": "NewWorkerStructureDoe"
+  }
+}

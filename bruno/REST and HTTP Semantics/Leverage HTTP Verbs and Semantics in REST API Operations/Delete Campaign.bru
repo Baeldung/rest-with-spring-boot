@@ -1,0 +1,15 @@
+meta {
+  name: Delete Campaign
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseURL}}/campaigns/3
+  body: none
+  auth: none
+}
+
+docs {
+  Request to delete a campaign by ID
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Create Task - v2 - Content Negotiation with Content-Type
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseURL}}/tasks
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/vnd.rwsb.api.v2+json
+  Content-Type: application/vnd.rwsb.api.v2+json
+}
+
+body:json {
+  {
+    "name": "New Task v2 Content Negotiation",
+    "description": "New Task v2 Content Negotiation description",
+    "status": "Done",
+    "dueDate": "2050-12-31",
+    "campaignId": 1,
+    "estimatedHours": 3
+  }
+}

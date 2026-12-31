@@ -1,0 +1,22 @@
+meta {
+  name: Update Campaign
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseURL}}/campaigns/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Campaign 1 Updated",
+    "description": "Description of Campaign 1 Updated"
+  }
+}
+
+docs {
+  Request to update a campaign
+}

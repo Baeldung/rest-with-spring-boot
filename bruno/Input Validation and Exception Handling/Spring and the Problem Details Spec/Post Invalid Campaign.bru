@@ -1,0 +1,19 @@
+meta {
+  name: Post Invalid Campaign
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseURL}}/campaigns
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": null,
+    "description": "Campaign Description",
+    "name": "New Campaign"
+  }
+}

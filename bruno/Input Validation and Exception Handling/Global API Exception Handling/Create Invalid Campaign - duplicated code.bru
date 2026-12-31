@@ -1,0 +1,19 @@
+meta {
+  name: Create Invalid Campaign - duplicated code
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseURL}}/campaigns
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": "C1",
+    "name": "Campaign 1 - duplicated 'code' field",
+    "description": "Description of Campaign 1, which already exists!"
+  }
+}

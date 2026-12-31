@@ -1,0 +1,23 @@
+meta {
+  name: Post Invalid Worker
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseURL}}/workers
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "not-an-email",
+    "firstName": "John",
+    "lastName": "Doe"
+  }
+}

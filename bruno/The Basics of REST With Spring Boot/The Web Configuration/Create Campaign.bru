@@ -1,0 +1,23 @@
+meta {
+  name: Create Campaign
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseURL}}/campaigns
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": "CURL-CAMPAIGN-1",
+    "name": "Curl Campaign",
+    "description": "Campaign created with curl"
+  }
+}
+
+docs {
+  Request to create a campaign
+}

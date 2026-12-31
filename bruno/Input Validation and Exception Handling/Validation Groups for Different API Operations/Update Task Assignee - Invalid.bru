@@ -1,0 +1,19 @@
+meta {
+  name: Update Task Assignee - Invalid
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseURL}}/tasks/1/assignee
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "assignee": {
+      "firstName": "not updatable"
+    }
+  }
+}

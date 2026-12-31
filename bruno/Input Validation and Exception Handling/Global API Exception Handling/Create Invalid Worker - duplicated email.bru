@@ -1,0 +1,19 @@
+meta {
+  name: Create Invalid Worker - duplicated email
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseURL}}/workers
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "john@test.com",
+    "firstName": "John",
+    "lastName": "Other"
+  }
+}

@@ -1,0 +1,23 @@
+meta {
+  name: Update Past-Due Task
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseURL}}/tasks/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Task 1 Updated Name",
+    "description": "Task 1 Updated Description",
+    "dueDate": "2000-01-12",
+    "status": "To Do",
+    "campaignId": 1,
+    "assignee": null,
+    "estimatedHours": 10
+  }
+}

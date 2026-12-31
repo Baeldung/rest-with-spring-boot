@@ -1,0 +1,19 @@
+meta {
+  name: Create Campaign
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseURL}}/campaigns
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": "CNew",
+    "name": "Campaign New",
+    "description": "Description of Campaign New"
+  }
+}
