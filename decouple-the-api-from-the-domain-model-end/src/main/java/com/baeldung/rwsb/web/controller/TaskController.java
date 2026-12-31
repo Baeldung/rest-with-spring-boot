@@ -65,7 +65,7 @@ public class TaskController {
 
     @PutMapping(value = "/{id}")
     public TaskDto update(@PathVariable Long id, @RequestBody @Validated(TaskUpdateValidationData.class) TaskDto updatedTask) {
-        Task model = TaskDto.Mapper.toModel(updatedTask);
+        Task model = TaskDto.Mapper.toUpdateModel(updatedTask);
         Task createdModel = this.taskService.updateTask(id, model)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         return TaskDto.Mapper.toDto(createdModel);

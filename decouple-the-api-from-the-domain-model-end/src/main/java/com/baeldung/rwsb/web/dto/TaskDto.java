@@ -55,14 +55,22 @@ public record TaskDto( // @formatter:off
         protected static NewWorkerMapper newWorkerMapper = Mappers.getMapper(NewWorkerMapper.class);
 
         public static Task toModel(TaskDto dto) {
+            Task model = toUpdateModel(dto);
+            if (model != null) {
+                model.setEstimatedHours(Optional.ofNullable(dto.estimatedHours())
+                    .orElse(0));
+            }
+            return model;
+        }
+
+        public static Task toUpdateModel(TaskDto dto) {
             if (dto == null)
                 return null;
 
             Campaign campaign = new Campaign();
             campaign.setId(dto.campaignId());
 
-            Task model = new Task(dto.name(), dto.description(), dto.dueDate(), campaign, dto.status(), newWorkerMapper.toModel(dto.assignee()), dto.uuid(), Optional.ofNullable(dto.estimatedHours())
-                .orElse(0));
+            Task model = new Task(dto.name(), dto.description(), dto.dueDate(), campaign, dto.status(), newWorkerMapper.toModel(dto.assignee()), dto.uuid(), dto.estimatedHours());
             if (!Objects.isNull(dto.id())) {
                 model.setId(dto.id());
             }
