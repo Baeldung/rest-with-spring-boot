@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.baeldung.rwsb.domain.model.TaskStatus;
@@ -21,6 +22,7 @@ import com.baeldung.rwsb.web.dto.TaskDto;
 import reactor.core.publisher.Mono;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class RwsbAppCampaignIntegrationTest {
 
     @Autowired
@@ -68,7 +70,8 @@ public class RwsbAppCampaignIntegrationTest {
 
     @Test
     void whenCreateNewCampaign_thenCreatedWithNoTasks() {
-        Set<TaskDto> tasksBody = Set.of(new TaskDto(null, null, "Test - Task X", "Description of task", LocalDate.of(2030, 01, 01), TaskStatus.DONE, null, null));
+        Set<TaskDto> tasksBody = Set
+            .of(new TaskDto(null, null, "Test - Task X", "Description of task", LocalDate.of(2030, 01, 01), TaskStatus.DONE, null, null));
         CampaignDto newCampaignBody = new CampaignDto(null, "TEST-CAMPAIGN-NEW-1", "Test - New Campaign 1", "Description of new test campaign 1", tasksBody);
 
         webClient.post()
@@ -122,7 +125,8 @@ public class RwsbAppCampaignIntegrationTest {
             .expectStatus()
             .isCreated();
 
-        CampaignDto newDuplicatedCodeCampaignBody = new CampaignDto(null, "TEST-CAMPAIGN-NEW-3", "Test - New Campaign 4", "Description of new test campaign 4", null);
+        CampaignDto newDuplicatedCodeCampaignBody = new CampaignDto(null, "TEST-CAMPAIGN-NEW-3", "Test - New Campaign 4", "Description of new test campaign 4",
+            null);
 
         webClient.post()
             .uri("/campaigns")
@@ -134,7 +138,8 @@ public class RwsbAppCampaignIntegrationTest {
 
     @Test
     void whenCreateNewCampaignPointingToExistingTasks_thenCreatedWithNoTasks() {
-        Set<TaskDto> tasksBody = Set.of(new TaskDto(1L, null, "Test - Task X", "Description of task", LocalDate.of(2030, 01, 01), TaskStatus.DONE, null, null), new TaskDto(2L, "any-uuid", null, null, null, null, null, null));
+        Set<TaskDto> tasksBody = Set.of(new TaskDto(1L, null, "Test - Task X", "Description of task", LocalDate.of(2030, 01, 01), TaskStatus.DONE, null, null),
+            new TaskDto(2L, "any-uuid", null, null, null, null, null, null));
         CampaignDto newCampaignBody = new CampaignDto(null, "TEST-CAMPAIGN-NEW-5", "Test - New Campaign 5", "Description of new test campaign 5", tasksBody);
 
         webClient.post()
@@ -156,8 +161,10 @@ public class RwsbAppCampaignIntegrationTest {
 
     @Test
     void givenPreloadedData_whenUpdateExistingCampaign_thenOkWithSupportedFieldUpdated() {
-        Set<TaskDto> tasksBody = Set.of(new TaskDto(null, null, "Test - Task X", "Description of task", LocalDate.of(2030, 01, 01), TaskStatus.DONE, null, null));
-        CampaignDto updatedCampaignBody = new CampaignDto(null, "TEST-CAMPAIGN-UPDATED-1", "Test - Updated Campaign 2", "Description of updated test campaign 2", tasksBody);
+        Set<TaskDto> tasksBody = Set
+            .of(new TaskDto(null, null, "Test - Task X", "Description of task", LocalDate.of(2030, 01, 01), TaskStatus.DONE, null, null));
+        CampaignDto updatedCampaignBody = new CampaignDto(null, "TEST-CAMPAIGN-UPDATED-1", "Test - Updated Campaign 2",
+            "Description of updated test campaign 2", tasksBody);
 
         webClient.put()
             .uri("/campaigns/2")
@@ -215,7 +222,8 @@ public class RwsbAppCampaignIntegrationTest {
         assertThat(newTaskId).isPositive();
 
         Set<TaskDto> tasksBody = Set.of(newTask);
-        CampaignDto updatedCampaignBody = new CampaignDto(null, "TEST-CAMPAIGN-UPDATED-3", "Test - Updated Campaign 3", "Description of updated test campaign 3", tasksBody);
+        CampaignDto updatedCampaignBody = new CampaignDto(null, "TEST-CAMPAIGN-UPDATED-3", "Test - Updated Campaign 3",
+            "Description of updated test campaign 3", tasksBody);
 
         webClient.put()
             .uri("/campaigns/2")

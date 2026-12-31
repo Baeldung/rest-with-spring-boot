@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.baeldung.rwsb.domain.model.TaskStatus;
@@ -25,6 +26,7 @@ import com.baeldung.rwsb.web.dto.WorkerDto;
 import reactor.core.publisher.Mono;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class RwsbAppTaskIntegrationTest {
 
     @Autowired
@@ -251,7 +253,8 @@ public class RwsbAppTaskIntegrationTest {
 
     @Test
     void whenCreateNewTaskWithExistingWorker_thenCreatedWithNullWorker() {
-        TaskDto newTaskBody = new TaskDto(null, null, "Test - Task X5", "Description of task 5", LocalDate.of(2030, 01, 01), null, 1L, new WorkerDto(1L, "emailtest5@testemail.com", "First Name 5", "Last Name 5"));
+        TaskDto newTaskBody = new TaskDto(null, null, "Test - Task X5", "Description of task 5", LocalDate.of(2030, 01, 01), null, 1L,
+            new WorkerDto(1L, "emailtest5@testemail.com", "First Name 5", "Last Name 5"));
 
         webClient.post()
             .uri("/tasks")
@@ -270,7 +273,8 @@ public class RwsbAppTaskIntegrationTest {
 
     @Test
     void whenCreateNewTaskWithNewWorker_thenCreatedWithoutCreatingNewWorker() {
-        TaskDto newTaskBody = new TaskDto(null, null, "Test - Task X6", "Description of task 6", LocalDate.of(2030, 01, 01), null, 1L, new WorkerDto(null, "emailtest5@testemail.com", "First Name 5", "Last Name 5"));
+        TaskDto newTaskBody = new TaskDto(null, null, "Test - Task X6", "Description of task 6", LocalDate.of(2030, 01, 01), null, 1L,
+            new WorkerDto(null, "emailtest5@testemail.com", "First Name 5", "Last Name 5"));
 
         webClient.post()
             .uri("/tasks")
@@ -337,7 +341,8 @@ public class RwsbAppTaskIntegrationTest {
             .blockFirst()
             .id();
 
-        TaskDto updatedTaskBody = new TaskDto(null, "changed-uuid", "Test - Task X", "Description of task", LocalDate.of(2030, 06, 01), TaskStatus.DONE, 3L, null);
+        TaskDto updatedTaskBody = new TaskDto(null, "changed-uuid", "Test - Task X", "Description of task", LocalDate.of(2030, 06, 01), TaskStatus.DONE, 3L,
+            null);
 
         webClient.put()
             .uri("/tasks/" + newId)
@@ -377,7 +382,8 @@ public class RwsbAppTaskIntegrationTest {
 
     @Test
     void givenPreloadedData_whenUpdateExistingTaskPointingToNonExistingCampaign_thenServerError() {
-        TaskDto updatedTaskBody = new TaskDto(null, "changed-uuid", "Test - Task To Non Existing Campaign", "Description of task", LocalDate.of(2030, 06, 01), TaskStatus.DONE, 99L, null);
+        TaskDto updatedTaskBody = new TaskDto(null, "changed-uuid", "Test - Task To Non Existing Campaign", "Description of task", LocalDate.of(2030, 06, 01),
+            TaskStatus.DONE, 99L, null);
 
         webClient.put()
             .uri("/tasks/2")
@@ -401,7 +407,8 @@ public class RwsbAppTaskIntegrationTest {
 
     @Test
     void givenPreloadedData_whenUpdateNonExistingTask_thenNotFound() {
-        TaskDto updatedTaskBody = new TaskDto(null, "changed-uuid", "Test - Task X", "Description of task", LocalDate.of(2030, 06, 01), TaskStatus.DONE, 3L, null);
+        TaskDto updatedTaskBody = new TaskDto(null, "changed-uuid", "Test - Task X", "Description of task", LocalDate.of(2030, 06, 01), TaskStatus.DONE, 3L,
+            null);
 
         webClient.put()
             .uri("/tasks/99")
@@ -429,7 +436,8 @@ public class RwsbAppTaskIntegrationTest {
             .blockFirst()
             .id();
 
-        TaskDto updatedTaskBody = new TaskDto(null, null, "Test - Task X6", "Description of task 6", LocalDate.of(2030, 01, 01), TaskStatus.TO_DO, 1L, new WorkerDto(null, "emailtest6@testemail.com", "First Name 6", "Last Name 6"));
+        TaskDto updatedTaskBody = new TaskDto(null, null, "Test - Task X6", "Description of task 6", LocalDate.of(2030, 01, 01), TaskStatus.TO_DO, 1L,
+            new WorkerDto(null, "emailtest6@testemail.com", "First Name 6", "Last Name 6"));
 
         webClient.put()
             .uri("/tasks/" + newId)
@@ -454,7 +462,8 @@ public class RwsbAppTaskIntegrationTest {
             .blockFirst()
             .id();
 
-        TaskDto updatedTaskBody = new TaskDto(null, null, "Test - Task X6", "Description of task 6", LocalDate.of(2030, 01, 01), TaskStatus.TO_DO, 1L, new WorkerDto(99L, "emailtest6@testemail.com", "First Name 6", "Last Name 6"));
+        TaskDto updatedTaskBody = new TaskDto(null, null, "Test - Task X6", "Description of task 6", LocalDate.of(2030, 01, 01), TaskStatus.TO_DO, 1L,
+            new WorkerDto(99L, "emailtest6@testemail.com", "First Name 6", "Last Name 6"));
 
         webClient.put()
             .uri("/tasks/" + newId)
@@ -479,7 +488,8 @@ public class RwsbAppTaskIntegrationTest {
             .blockFirst()
             .id();
 
-        TaskDto updatedTaskBody = new TaskDto(null, null, "Test - Task X6", "Description of task 6", LocalDate.of(2030, 01, 01), TaskStatus.TO_DO, 1L, new WorkerDto(1L, "emailtest6@testemail.com", "First Name 6", "Last Name 6"));
+        TaskDto updatedTaskBody = new TaskDto(null, null, "Test - Task X6", "Description of task 6", LocalDate.of(2030, 01, 01), TaskStatus.TO_DO, 1L,
+            new WorkerDto(1L, "emailtest6@testemail.com", "First Name 6", "Last Name 6"));
 
         webClient.put()
             .uri("/tasks/" + newId)
@@ -517,7 +527,8 @@ public class RwsbAppTaskIntegrationTest {
             .blockFirst()
             .id();
 
-        TaskDto updatedTaskBody = new TaskDto(null, null, "Test - Status Task X", "Description of task", LocalDate.of(2030, 06, 01), TaskStatus.IN_PROGRESS, 1L, null);
+        TaskDto updatedTaskBody = new TaskDto(null, null, "Test - Status Task X", "Description of task", LocalDate.of(2030, 06, 01), TaskStatus.IN_PROGRESS, 1L,
+            null);
 
         webClient.put()
             .uri("/tasks/" + newId + "/status")
@@ -591,7 +602,8 @@ public class RwsbAppTaskIntegrationTest {
             .blockFirst()
             .id();
 
-        TaskDto updatedTaskBody = new TaskDto(null, null, "Test - Assignee Task X", "Description of task", LocalDate.of(2030, 06, 01), null, 1L, new WorkerDto(1L, null, null, null));
+        TaskDto updatedTaskBody = new TaskDto(null, null, "Test - Assignee Task X", "Description of task", LocalDate.of(2030, 06, 01), null, 1L,
+            new WorkerDto(1L, null, null, null));
 
         webClient.put()
             .uri("/tasks/" + newId + "/assignee")
