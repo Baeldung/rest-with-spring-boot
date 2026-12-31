@@ -1,0 +1,8 @@
+{
+    "name": "New Task v2 Content Negotiation",
+    "description": "New Task v2 Content Negotiation description",
+    "status": "Done",
+    "dueDate": "2050-12-31",
+    "campaignId": 1,
+    "estimatedHours": 3
+}

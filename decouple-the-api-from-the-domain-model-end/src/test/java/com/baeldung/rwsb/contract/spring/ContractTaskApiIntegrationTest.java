@@ -1,7 +1,6 @@
 package com.baeldung.rwsb.contract.spring;
 
-import static org.hamcrest.CoreMatchers.containsString;
-import static org.hamcrest.CoreMatchers.equalTo;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -12,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -20,6 +20,7 @@ import org.springframework.util.FileCopyUtils;
 import com.baeldung.rwsb.domain.model.TaskStatus;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class ContractTaskApiIntegrationTest {
 
     @Autowired
@@ -39,13 +40,13 @@ public class ContractTaskApiIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$.id")
-            .value(String.class, equalTo("1"))
+            .value(String.class, id -> assertThat(id).isEqualTo("1"))
             .jsonPath("$.name")
             .exists()
             .jsonPath("$.status")
             .isEqualTo(TaskStatus.TO_DO.toValue())
             .jsonPath("$.description")
-            .value(containsString("Description"));
+            .value((String description) -> assertThat(description).contains("Description"));
     } // @formatter:on
 
     @Test

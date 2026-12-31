@@ -51,6 +51,9 @@ public class DefaultTaskService implements TaskService {
         base.setStatus(updatedTask.getStatus());
         base.setAssignee(updatedTask.getAssignee());
         base.setCampaign(updatedTask.getCampaign());
+        if (updatedTask.getEstimatedHours() != null) {
+            base.setEstimatedHours(updatedTask.getEstimatedHours());
+        }
         return base;
     }
 

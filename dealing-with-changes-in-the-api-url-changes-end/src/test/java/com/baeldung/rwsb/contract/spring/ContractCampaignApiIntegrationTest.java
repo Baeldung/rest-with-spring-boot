@@ -1,30 +1,29 @@
 package com.baeldung.rwsb.contract.spring;
 
-import static org.hamcrest.CoreMatchers.equalTo;
-import static org.hamcrest.Matchers.greaterThan;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.hasItems;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.util.FileCopyUtils;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class ContractCampaignApiIntegrationTest {
 
     @Autowired
@@ -47,11 +46,11 @@ public class ContractCampaignApiIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$.id")
-            .value(Long.class, equalTo(1L))
+            .value(Long.class, id -> assertThat(id).isEqualTo(1L))
             .jsonPath("$.name")
             .exists()
             .jsonPath("$.tasks..name")
-            .value(hasItem("Task 1"));
+            .value((List<String> names) -> assertThat(names).contains("Task 1"));
     }
 
     // GET - list
@@ -65,9 +64,9 @@ public class ContractCampaignApiIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$..code")
-            .value(hasItems("C1", "C2"))
+            .value((List<String> codes) -> assertThat(codes).contains("C1", "C2"))
             .jsonPath("$.length()")
-            .value(greaterThanOrEqualTo(3));
+            .value((Integer length) -> assertThat(length).isGreaterThanOrEqualTo(3));
     }
 
     // GET - error response
@@ -100,7 +99,7 @@ public class ContractCampaignApiIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(3))
+            .value((Integer id) -> assertThat(id).isGreaterThan(3))
             .jsonPath("$.code")
             .isEqualTo("TEST-C-CAMPAIGN-NEW-JSON-1")
             .jsonPath("$.name")
@@ -124,7 +123,7 @@ public class ContractCampaignApiIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(3))
+            .value((Integer id) -> assertThat(id).isGreaterThan(3))
             .jsonPath("$.code")
             .isEqualTo("TEST-CAMPAIGN-NEW-STATIC-JSON-2")
             .jsonPath("$.name")
@@ -148,7 +147,7 @@ public class ContractCampaignApiIntegrationTest {
             .isCreated()
             .expectBody()
             .jsonPath("$.id")
-            .value(greaterThan(3))
+            .value((Integer id) -> assertThat(id).isGreaterThan(3))
             .jsonPath("$.code")
             .isEqualTo("TEST-C-CAMPAIGN-NEW-JSON-3")
             .jsonPath("$.name")

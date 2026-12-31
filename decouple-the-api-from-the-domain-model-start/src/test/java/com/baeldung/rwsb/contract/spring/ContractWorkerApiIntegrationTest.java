@@ -1,6 +1,6 @@
 package com.baeldung.rwsb.contract.spring;
 
-import static org.hamcrest.CoreMatchers.equalTo;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -11,12 +11,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.util.FileCopyUtils;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class ContractWorkerApiIntegrationTest {
 
     @Autowired
@@ -40,7 +42,7 @@ public class ContractWorkerApiIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$.id")
-            .value(Long.class, equalTo(1L))
+            .value(Long.class, id -> assertThat(id).isEqualTo(1L))
             .jsonPath("$.firstName")
             .exists()
             .jsonPath("$.user")
@@ -58,7 +60,7 @@ public class ContractWorkerApiIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$.id")
-            .value(Long.class, equalTo(1L))
+            .value(Long.class, id -> assertThat(id).isEqualTo(1L))
             .jsonPath("$.firstName")
             .exists()
             .jsonPath("$.user")

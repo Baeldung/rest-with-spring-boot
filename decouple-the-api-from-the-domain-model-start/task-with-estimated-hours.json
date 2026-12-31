@@ -1,0 +1,8 @@
+{
+    "name": "New Test Task",
+    "description": "Description of new test task",
+    "status": "Done",
+    "dueDate": "2050-12-31",
+    "campaignId": 1,
+    "estimatedHours": 3
+}

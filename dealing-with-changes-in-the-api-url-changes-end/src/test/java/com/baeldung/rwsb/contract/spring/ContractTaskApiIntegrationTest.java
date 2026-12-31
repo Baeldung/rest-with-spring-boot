@@ -1,20 +1,18 @@
 package com.baeldung.rwsb.contract.spring;
 
-import static org.hamcrest.CoreMatchers.containsString;
-import static org.hamcrest.CoreMatchers.equalTo;
-import static org.hamcrest.Matchers.greaterThan;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.hamcrest.Matchers.hasItem;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -23,6 +21,7 @@ import org.springframework.util.FileCopyUtils;
 import com.baeldung.rwsb.domain.model.TaskStatus;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
 public class ContractTaskApiIntegrationTest {
 
     @Autowired
@@ -41,8 +40,8 @@ public class ContractTaskApiIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$._embedded.taskDtoList.length()")
-            //            .value(equalTo(3));
-            .value(greaterThanOrEqualTo(3));
+            //            .value((Integer length) -> assertThat(length).isEqualTo(3));
+            .value((Integer length) -> assertThat(length).isGreaterThanOrEqualTo(3));
     } // @formatter:on
 
     @Test
@@ -68,13 +67,13 @@ public class ContractTaskApiIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$.id")
-            .value(Long.class, equalTo(1L))
+            .value(Long.class, id -> assertThat(id).isEqualTo(1L))
             .jsonPath("$.name")
             .exists()
             .jsonPath("$.status")
             .isEqualTo(TaskStatus.TO_DO.toValue())
             .jsonPath("$.description")
-            .value(containsString("Description"));
+            .value((String description) -> assertThat(description).contains("Description"));
     } // @formatter:on
 
     @Test
@@ -94,7 +93,7 @@ public class ContractTaskApiIntegrationTest {
             .jsonPath("$.name")
             .isEqualTo("Test - Template Task Name")
             .jsonPath("$.campaignId")
-            .value(greaterThan(0))
+            .value((Integer campaignId) -> assertThat(campaignId).isGreaterThan(0))
             .jsonPath("$.dueDate")
             .isEqualTo("2050-12-31");
     }
@@ -114,11 +113,11 @@ public class ContractTaskApiIntegrationTest {
             .isOk()
             .expectBody()
             .jsonPath("$._embedded.taskDtoList.._links.assignee.href")
-            .value(hasItem(containsString("/employees/")))
+            .value((List<String> hrefs) -> assertThat(hrefs).anyMatch(href -> href.contains("/employees/")))
             .jsonPath("$._links.self.deprecation")
             .isEqualTo("https://my-site/further-info-on-deprecation")
             .jsonPath("$._links.searchTasksByCampaign.href")
-            .value(containsString("/campaigns/{campaignId}/tasks?name=Task&assigneeId=1"))
+            .value((String href) -> assertThat(href).contains("/campaigns/{campaignId}/tasks?name=Task&assigneeId=1"))
             .jsonPath("$._links.searchTasksByCampaign.templated")
             .isEqualTo(true);
     }
